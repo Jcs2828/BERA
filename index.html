@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BERA</title>
+<meta name="theme-color" content="#0e1424">
+<meta name="description" content="BERA: daily schedule, Pomodoro timer, study tracker and roadmap for ECE board exam review.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--tx:#14213d;--mu:#5b6783;--ln:#dde2ec;--ac:#0b7a75;--acbg:#d9f1ee;color-scheme:light;
+--c0:#44546a;--c1:#2e75b6;--c2:#1f4e78;--c3:#c00000;--c4:#e0a800;--c5:#8a8f98;--c6:#e8845a;--c7:#8e6bbf;--c8:#4a9a3a;--c9:#6fa8dc;--c10:#d9577d;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1424;--card:#172038;--tx:#e8ecf6;--mu:#98a3bd;--ln:#27324d;--ac:#4fd1c5;--acbg:#12353a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1424;--card:#172038;--tx:#e8ecf6;--mu:#98a3bd;--ln:#27324d;--ac:#4fd1c5;--acbg:#12353a;color-scheme:dark}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 110px);height:100%}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);padding:10px 14px 8px;border-bottom:1px solid var(--ln)}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+h1{font-size:18px;margin:0;font-weight:700}
+.cd{font-size:13px;color:var(--mu)}
+.tabs,.days{display:flex;gap:6px;margin-top:8px}
+.tabs button,.days button{flex:1;border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:10px;padding:8px 0;font:inherit;font-size:14px;min-height:40px}
+.days button{padding:6px 0;line-height:1.15;font-size:13px}
+.days small{display:block;font-size:10px;color:var(--mu)}
+button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+button.on small{color:#fff}
+main{padding:12px 14px 40px;max-width:640px;margin:0 auto}
+.now{background:var(--acbg);border:1px solid var(--ac);border-radius:14px;padding:12px 14px;margin-bottom:14px}
+.now b{font-size:20px;display:block}
+.now span{color:var(--mu);font-size:14px}
+.pg{height:6px;border-radius:3px;background:var(--ln);margin:8px 0 6px;overflow:hidden}
+.pg i{display:block;height:100%;background:var(--ac)}
+.tl{position:relative;margin-left:4px}
+.row{display:grid;grid-template-columns:78px 1fr;gap:10px;padding:0 0 10px}
+.t{font-size:12px;color:var(--mu);text-align:right;padding-top:11px;line-height:1.25}
+.cd2{background:var(--card);border:1px solid var(--ln);border-left:6px solid var(--k);border-radius:10px;padding:9px 12px}
+.cd2 h3{margin:0;font-size:16px;font-weight:650}
+.cd2 p{margin:2px 0 0;font-size:13px;color:var(--mu)}
+.cd2 .m{font-size:12px;color:var(--mu)}
+.row.cur .cd2{outline:2px solid var(--ac);background:var(--acbg)}
+.row.past{opacity:.55}
+.sw{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:14px;color:var(--mu)}
+.sw input{width:20px;height:20px}
+.bars div{margin:0 0 10px}
+.bars .h{display:flex;justify-content:space-between;font-size:14px}
+.bars .b{height:10px;border-radius:5px;background:var(--ln);margin-top:3px;overflow:hidden}
+.bars .b i{display:block;height:100%;background:var(--k)}
+.kn{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.kn div{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:10px}
+.kn b{font-size:22px;display:block}.kn span{font-size:12px;color:var(--mu)}
+.wk{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;margin-bottom:8px;display:grid;grid-template-columns:28px 1fr;gap:10px}
+.wk.cur{outline:2px solid var(--ac)}
+.wk input{width:22px;height:22px;margin-top:2px}
+.wk h3{margin:0;font-size:15px;font-weight:650}
+.wk p{margin:2px 0 0;font-size:13px;color:var(--mu)}
+.wk.dn h3{text-decoration:line-through;color:var(--mu)}
+h2{font-size:15px;margin:4px 0 10px}
+.cd{cursor:pointer;text-decoration:underline dotted}
+.hd{display:flex;align-items:flex-start;gap:10px}
+.ck{width:22px;height:22px;margin:0;flex:none}
+.tabs button{font-size:13px}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.two label{font-size:13px;color:var(--mu)}
+.ed .ck{display:none}.row.ed{cursor:pointer}.row.ed .cd2{outline:1px dashed var(--mu)}
+#sh{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-end}
+#sh[hidden]{display:none}
+#sh .p{background:var(--card);width:100%;max-width:640px;margin:0 auto;border-radius:16px 16px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom,0px));max-height:90vh;overflow:auto}
+.pill{display:inline-block;margin-top:6px;padding:4px 12px;border-radius:14px;background:var(--ac);color:#fff;font-size:13px}
+.btn{border:1px solid var(--ac);background:var(--card);color:var(--ac);border-radius:10px;padding:9px 14px;font:inherit;font-size:14px;margin-top:8px;min-height:40px}
+.in{width:100%;border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:10px;padding:10px;font:inherit;margin-bottom:8px}
+.li{display:flex;justify-content:space-between;gap:8px;background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:9px 12px;margin-bottom:8px;font-size:14px}
+.li small{display:block;color:var(--mu);font-size:12px}
+.li button{border:0;background:none;color:var(--mu);font-size:22px;min-width:36px}
+.note{font-size:12px;color:var(--mu);margin-top:14px}
+</style></head><body>
+<div class="bar"><div class="top"><h1>BERA</h1><div class="cd" id="cd"></div></div><div id="tm"></div>
+<div class="tabs" id="tabs"></div><div class="days" id="days"></div></div>
+<main id="v"></main><div id="sh" hidden></div>
+<script>
+const X={"D":{"Mon":[[0,330,"Sleep",0,"Slept from 10:30 PM the night before (7 hours)."],[330,360,"Wake up & bath",6,""],[360,390,"Cook & eat breakfast",4,"Keep it quick: eggs, rice, oats."],[390,420,"Wash dishes & tidy dorm",5,"Pack your bag the night before to save time."],[420,630,"Study 1: deep study",1,"Hardest topic of the week’s focus while your mind is fresh. 50 min on / 10 min off."],[630,660,"Break & get ready",9,"Snack, water, get dressed."],[660,690,"Early lunch",4,"Cook at the dorm or eat outside near the center. Do not skip lunch."],[690,720,"Commute + arrive early",7,"15 min commute plus buffer. Skim your formula sheet while you wait."],[720,900,"Review center class",2,"Mark unclear topics for Study 2."],[900,930,"Commute home + snack",7,"15 min commute plus buffer."],[930,960,"Bath & rest",6,"Reset after class."],[960,1110,"Study 2: class notes & drills",1,"Rewrite class notes, solve 20+ problems on today’s lecture."],[1110,1170,"Cook & eat dinner",4,"Batch-cook 2 meals at once to save time tomorrow."],[1170,1200,"Wash dishes & tidy up",5,"Clean as you go to keep it under 30 min."],[1200,1260,"Study 3: flashcards & mistake log",1,"Formula drills; log every mistake from today."],[1260,1320,"Anime / free time",10,"Guilt-free time: 2 episodes."],[1320,1350,"Wind down & prep for tomorrow",9,"Pack bag, set clothes, phone away."],[1350,1440,"Sleep",0,"Lights out by 10:30 PM."]],"Tue":[[0,330,"Sleep",0,"Slept from 10:30 PM the night before (7 hours)."],[330,360,"Wake up & bath",6,""],[360,390,"Cook & eat breakfast",4,""],[390,420,"Wash dishes & tidy dorm",5,""],[420,630,"Study 1: deep study",1,"New material from the weekly focus. 50 min on / 10 min off."],[630,660,"Break (walk / snack)",9,"Step away from the desk."],[660,720,"Cook & eat lunch",4,"Cook extra for dinner if possible."],[720,750,"Wash dishes",5,""],[750,780,"Nap / rest",9,"20-30 min max so it does not wreck your sleep."],[780,990,"Study 2: timed problem solving",1,"Timed problem sets under exam conditions; check answers right after."],[990,1050,"Exercise / walk",8,"Walk, jog or bodyweight workout. Protects energy and focus."],[1050,1080,"Bath & freshen up",6,""],[1080,1140,"Cook & eat dinner",4,""],[1140,1170,"Wash dishes & tidy up",5,""],[1170,1260,"Study 3: review & mistake log",1,"Flashcards, formula drills, redo missed problems."],[1260,1320,"Anime / free time",10,"Guilt-free time: 2 episodes."],[1320,1350,"Wind down & prep for tomorrow",9,""],[1350,1440,"Sleep",0,"Lights out by 10:30 PM."]],"Wed":[[0,330,"Sleep",0,"Slept from 10:30 PM the night before (7 hours)."],[330,360,"Wake up & bath",6,""],[360,390,"Cook & eat breakfast",4,"Keep it quick: eggs, rice, oats."],[390,420,"Wash dishes & tidy dorm",5,"Pack your bag the night before to save time."],[420,630,"Study 1: deep study",1,"Continue the weekly focus; fix gaps from Monday’s class."],[630,660,"Break & get ready",9,"Snack, water, get dressed."],[660,690,"Early lunch",4,"Cook at the dorm or eat outside near the center. Do not skip lunch."],[690,720,"Commute + arrive early",7,"15 min commute plus buffer. Skim your formula sheet while you wait."],[720,900,"Review center class",2,"Mark unclear topics for Study 2."],[900,930,"Commute home + snack",7,"15 min commute plus buffer."],[930,960,"Bath & rest",6,"Reset after class."],[960,1110,"Study 2: class notes & drills",1,"Rewrite class notes, solve 20+ problems on today’s lecture."],[1110,1170,"Cook & eat dinner",4,"Batch-cook 2 meals at once to save time tomorrow."],[1170,1200,"Wash dishes & tidy up",5,"Clean as you go to keep it under 30 min."],[1200,1260,"Study 3: flashcards & mistake log",1,"Formula drills; log every mistake from today."],[1260,1320,"Anime / free time",10,"Guilt-free time: 2 episodes."],[1320,1350,"Wind down & prep for tomorrow",9,"Pack bag, set clothes, phone away."],[1350,1440,"Sleep",0,"Lights out by 10:30 PM."]],"Thu":[[0,330,"Sleep",0,"Slept from 10:30 PM the night before (7 hours)."],[330,360,"Wake up & bath",6,""],[360,390,"Cook & eat breakfast",4,""],[390,420,"Wash dishes & tidy dorm",5,""],[420,630,"Study 1: deep study",1,"Second pass on the weekly focus; attack weak spots from the mistake log."],[630,660,"Break (walk / snack)",9,"Step away from the desk."],[660,720,"Cook & eat lunch",4,"Cook extra for dinner if possible."],[720,750,"Wash dishes",5,""],[750,780,"Nap / rest",9,"20-30 min max so it does not wreck your sleep."],[780,990,"Study 2: timed problem solving",1,"Timed problem sets under exam conditions; check answers right after."],[990,1050,"Exercise / walk",8,"Walk, jog or bodyweight workout. Protects energy and focus."],[1050,1080,"Bath & freshen up",6,""],[1080,1140,"Cook & eat dinner",4,""],[1140,1170,"Wash dishes & tidy up",5,""],[1170,1260,"Study 3: review & mistake log",1,"Flashcards, formula drills, redo missed problems."],[1260,1320,"Anime / free time",10,"Guilt-free time: 2 episodes."],[1320,1350,"Wind down & prep for tomorrow",9,""],[1350,1440,"Sleep",0,"Lights out by 10:30 PM."]],"Fri":[[0,330,"Sleep",0,"Sleep on time Thursday; exam day."],[330,360,"Wake up & bath",6,""],[360,390,"Quick breakfast",4,"Eat something real before an exam."],[390,420,"Dishes & pack for Laguna",5,"Pack your bag for the trip home tonight."],[420,450,"Formula skim",1,"Formulas only; no new topics before the exam."],[450,480,"Commute to exam",7,"15 min commute plus buffer."],[480,660,"Weekly review exam",3,"Treat it as a rehearsal for the board exam."],[660,690,"Lunch (eat outside)",4,""],[690,720,"Check answers / rest",9,"Compare answers; note missed topics for Saturday."],[720,900,"Review center class",2,""],[900,1080,"Travel Manila to Laguna",7,"Assumed 3 hours incl. getting to the terminal. Edit to match your trip."],[1080,1140,"Dinner with family",4,""],[1140,1260,"Study: Friday exam mistakes",1,"List and redo every missed item; flag weak topics for Saturday."],[1260,1320,"Anime / free time",10,"Your reward for finishing the week."],[1320,1350,"Wind down",9,""],[1350,1440,"Sleep",0,""]],"Sat":[[0,360,"Sleep",0,""],[360,390,"Wake up & bath",6,""],[390,450,"Breakfast & morning chores",4,"Family breakfast; help with chores if needed."],[450,690,"Study 1: weak-topic deep dive",1,"Redo missed exam items, then drill the weakest topics from your mistake log."],[690,720,"Break",9,""],[720,780,"Lunch",4,""],[780,840,"Rest / family time",10,""],[840,1050,"Study 2: timed practice / mock",1,"Timed practice set, or a full mock exam on mock weeks (see Study Roadmap)."],[1050,1140,"Free time / hobbies",10,"3D printing, family, friends."],[1140,1200,"Dinner",4,""],[1200,1320,"Anime / free evening",10,"Protected free evening. No studying."],[1320,1350,"Wind down",9,""],[1350,1440,"Sleep",0,""]],"Sun":[[0,390,"Sleep",0,""],[390,420,"Wake up & bath",6,""],[420,480,"Breakfast with family",4,""],[480,690,"Study 1: weekly consolidation",1,"Rewrite the week’s key formulas; review the whole mistake log; redo mock errors."],[690,750,"Free time / hobbies",10,""],[750,810,"Lunch",4,""],[810,870,"Rest / nap",9,""],[870,930,"Study 2: plan week & weak topics",1,"Check the Study Roadmap and set 3 goals for the week."],[930,960,"Pack & prepare to return",5,"Laundry, food supplies, bag for Monday."],[960,1140,"Travel Laguna to Manila",7,"Assumed 3 hours. If you return Monday instead, see the Alt - Monday Return tab."],[1140,1170,"Bath & unpack at dorm",6,""],[1170,1200,"Dinner (simple / eat outside)",4,""],[1200,1230,"Dishes & prep Monday bag",5,""],[1230,1290,"Study 3: next-day preview",1,"Skim Monday’s topic so lecture is review, not first exposure."],[1290,1320,"Anime / free time",10,""],[1320,1350,"Wind down",9,""],[1350,1440,"Sleep",0,""]]},"ALT":{"Sun":[[0,390,"Sleep",0,""],[390,420,"Wake up & bath",6,""],[420,480,"Breakfast with family",4,""],[480,690,"Study 1: weekly consolidation",1,""],[690,750,"Free time / hobbies",10,""],[750,810,"Lunch",4,""],[810,870,"Rest / nap",9,""],[870,1080,"Study 2: weak topics & drills",1,"Extra block because you do not travel today."],[1080,1140,"Family time / free time",10,""],[1140,1200,"Dinner",4,""],[1200,1260,"Anime / free time",10,""],[1260,1290,"Pack bag for early trip",5,""],[1290,1440,"Sleep",0,"Early bedtime for the early trip."]],"Mon":[[0,270,"Sleep",0,""],[270,300,"Wake up & bath",6,""],[300,510,"Travel Laguna to Manila",7,"Assumed 3.5 hours incl. terminal. Light flashcard review if you cannot sleep."],[510,570,"Eat & freshen up at dorm",4,""],[570,660,"Study 1: light review",1,"Shorter session after the early trip. Formulas and flashcards."],[660,690,"Early lunch",4,""],[690,720,"Commute + arrive early",7,""],[720,900,"Review center class",2,""],[900,930,"Commute home + snack",7,""],[930,960,"Bath & rest",6,""],[960,1110,"Study 2: class notes & drills",1,""],[1110,1170,"Cook & eat dinner",4,""],[1170,1200,"Wash dishes & tidy up",5,""],[1200,1260,"Study 3: flashcards & mistake log",1,""],[1260,1320,"Anime / free time",10,""],[1320,1350,"Wind down",9,""],[1350,1440,"Sleep",0,""]]},"RM":[["Foundations","Mathematics: algebra, trigonometry & plane geometry","Finish class problem sets; start your formula sheet",1.0],["Foundations","Mathematics: analytic geometry, solid geometry & mensuration","Weekly exam goal: 65% or higher",1.0],["Foundations","Mathematics: differential calculus (limits, derivatives, applications)","Redo every missed problem",1.0],["Foundations","Mathematics: integral calculus (techniques, areas, volumes)","Holiday week: lighter load",0.8],["Foundations","Catch-up: redo weak topics from weeks 1-4","Holiday week: rest and consolidate",0.7],["Foundations","Mathematics: differential equations, matrices, Laplace & Fourier","Math mini-quiz (20 items, timed)",1.0],["Foundations","Mathematics: probability, statistics & engineering data analysis","Math mini-mock (Sat)",1.0],["Foundations","GEAS: physics (mechanics, heat, waves, optics, E&M)","Weekly exam goal: 70% or higher",1.0],["Foundations","GEAS: chemistry, engineering mechanics & thermodynamics","Redo every missed problem",1.0],["Core ECE","GEAS wrap-up: materials, engineering economics, ethics & laws","Mock 1: Math + GEAS (Sat)",1.0],["Core ECE","Electronics: circuit theory (DC/AC, transients, network theorems)","Circuit problem set, timed",1.0],["Core ECE","Electronics: diodes, BJT/FET & amplifier circuits","Weekly exam goal: 70% or higher",1.0],["Core ECE","Electronics: op-amps, oscillators, power supplies & digital logic","Digital logic quiz",1.0],["Core ECE","Electronics: microprocessors, control systems & instrumentation","Mock 2: Electronics (Sat)",1.0],["Core ECE","Communications: modulation, noise, information theory & digital comms","Comms problem set, timed",1.0],["Core ECE","Communications: transmission lines, antennas, propagation, microwave & fiber","Weekly exam goal: 75% or higher",1.0],["Mocks","Mixed timed sets: Math + GEAS weak areas","Full mock exam 1 (Sat)",1.0],["Mocks","Mixed timed sets: Electronics + Communications weak areas","Full mock exam 2 (Sat)",1.0],["Mocks","Full mock exam 3, formula-sheet memorization, weak-spot fixes","Full mock exam 3 (Sat); target 75% or higher",1.0],["Taper","Taper: light review, formulas only, exam logistics, sleep","No new topics; sleep 8 hours",0.6]],"C":["Sleep","Self-Study","Review Class","Weekly Exam","Meals & Cooking","Chores","Self-Care","Commute / Travel","Exercise","Rest / Break","Leisure"]};
+const DEF=JSON.parse(JSON.stringify({D:X.D,ALT:X.ALT}));
+const K=X.C.map((_,i)=>"var(--c"+i+")");
+const DN=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],JS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const START=new Date(2026,10,30);let EXAM=new Date(2027,3,17),tmr=null;
+const st={view:"day",day:JS[new Date().getDay()],alt:false,done:{},chk:{},log:[]};
+function ld(){try{st.alt=localStorage.getItem("ece_alt")==="1";st.done=JSON.parse(localStorage.getItem("ece_done")||"{}");st.chk=JSON.parse(localStorage.getItem("ece_chk")||"{}");st.log=JSON.parse(localStorage.getItem("ece_log")||"[]");const sc=JSON.parse(localStorage.getItem("ece_sched")||"null");if(sc){if(sc.D)X.D=sc.D;if(sc.ALT)X.ALT=sc.ALT}const rf=JSON.parse(localStorage.getItem("ece_rm")||"null");if(rf)rf.forEach((t,i)=>{if(X.RM[i]&&t)X.RM[i][1]=t});const pc=JSON.parse(localStorage.getItem("ece_pm")||"null");if(pc){Object.assign(PM,pc);pm.left=PM.f*60}const ex=localStorage.getItem("ece_exam");if(ex){const p=ex.split("-");EXAM=new Date(+p[0],+p[1]-1,+p[2])}}catch(e){}}
+function sv(){try{localStorage.setItem("ece_alt",st.alt?"1":"0");localStorage.setItem("ece_done",JSON.stringify(st.done));localStorage.setItem("ece_chk",JSON.stringify(st.chk));localStorage.setItem("ece_log",JSON.stringify(st.log));localStorage.setItem("ece_sched",JSON.stringify({D:X.D,ALT:X.ALT}));localStorage.setItem("ece_rm",JSON.stringify(X.RM.map(r=>r[1])));localStorage.setItem("ece_pm",JSON.stringify(PM))}catch(e){}}
+function f(m){m%=1440;const h=Math.floor(m/60),n=m%60,a=h<12?"AM":"PM";return ((h%12)||12)+":"+String(n).padStart(2,"0")+" "+a}
+function hr(x){return +(x/60).toFixed(1)}
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const fm0=d=>d.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function setExam(){const v=prompt("Exam date (YYYY-MM-DD)",iso(EXAM));if(!v||!/^\d{4}-\d{2}-\d{2}$/.test(v))return;try{localStorage.setItem("ece_exam",v)}catch(e){}const p=v.split("-");EXAM=new Date(+p[0],+p[1]-1,+p[2]);draw()}
+function dateOf(d){const n=new Date(),k=(n.getDay()+6)%7;return iso(new Date(n.getFullYear(),n.getMonth(),n.getDate()-k+DN.indexOf(d)))}
+function tog(d,s,mins,on){const k=dateOf(d)+"|"+s;if(on)st.chk[k]=mins;else delete st.chk[k];sv();draw()}
+function doneH(date){let t=0;for(const k in st.chk)if(k.startsWith(date))t+=st.chk[k];return t}
+const PM={f:25,s:5,l:15,e:4},NM={f:"Focus",s:"Short break",l:"Long break"};
+let pm={m:"f",left:1500,run:false,end:0,n:0};
+const mmss=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+function pmGo(){if(pm.run){pm.left=Math.max(0,Math.round((pm.end-Date.now())/1000));pm.run=false}else{pm.end=Date.now()+pm.left*1000;pm.run=true}tick();draw()}
+function pmReset(){pm.run=false;pm.left=PM[pm.m]*60;tick();draw()}
+function pmNext(auto){if(pm.m==="f"){pm.n++;pm.m=pm.n%PM.e===0?"l":"s"}else pm.m="f";pm.left=PM[pm.m]*60;pm.run=!!auto;if(auto)pm.end=Date.now()+pm.left*1000}
+function pmStart(){pm.m="f";pm.left=PM.f*60;pm.run=true;pm.end=Date.now()+pm.left*1000;st.view="timer";tick();draw()}
+function setPM(k,v){PM[k]=Math.max(1,Math.min(180,Math.round(+v)||1));if(!pm.run&&(pm.m===k))pm.left=PM[k]*60;sv();draw()}
+let wl=null;
+async function wlk(on){try{if(on&&navigator.wakeLock&&!wl){wl=await navigator.wakeLock.request("screen");wl.addEventListener("release",()=>{wl=null})}else if(!on&&wl){await wl.release();wl=null}}catch(e){}}
+function streak(){let n=0,d=new Date();const sm={};for(const k in st.chk){const dt=k.split("|")[0];sm[dt]=(sm[dt]||0)+st.chk[k]}for(let i=0;i<400;i++){if((sm[iso(d)]||0)>=120)n++;else if(i>0)break;d=new Date(d.getFullYear(),d.getMonth(),d.getDate()-1)}return n}
+function bak(){const o={};Object.keys(localStorage).forEach(k=>{if(k.startsWith("ece_"))o[k]=localStorage.getItem(k)});return JSON.stringify(o)}
+function cpB(){const t=bak();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>alert("Backup copied. Paste it into a note or a message to yourself.")).catch(()=>prompt("Copy this backup text:",t))}
+function rsB(){const t=prompt("Paste your backup text");if(!t)return;try{const o=JSON.parse(t);for(const k in o)if(k.startsWith("ece_"))localStorage.setItem(k,o[k]);location.reload()}catch(e){alert("That backup text could not be read.")}}
+const bkp=()=>`<h2 style="margin-top:22px">Backup</h2><p class="note" style="margin-top:0">Copies your ticks, log, schedule edits and timer settings as text. Use it to move to the installed app or a new phone.</p><div class="ctl"><button class="btn" onclick="cpB()">Copy backup</button><button class="btn" onclick="rsB()">Restore backup</button></div>`;
+function beep(){try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator();o.connect(a.destination);o.frequency.value=880;o.start();setTimeout(()=>{o.stop();a.close()},400)}catch(e){}}
+function timerv(){return `<div class="now" style="text-align:center"><span id="pl">${NM[pm.m]}</span><b id="pt" style="font-size:56px;line-height:1.15">${mmss(pm.left)}</b><div class="ctl" style="justify-content:center;margin:6px 0 8px"><button class="btn" onclick="pmGo()">${pm.run?"Pause":"Start"}</button><button class="btn" onclick="pmReset()">Reset</button><button class="btn" onclick="pmNext(false);draw()">Skip</button></div><span>Focus sessions finished: ${pm.n}</span></div><h2>Settings (minutes)</h2><div class="two"><label>Focus<input class="in" type="number" inputmode="numeric" value="${PM.f}" onchange="setPM('f',this.value)"></label><label>Short break<input class="in" type="number" inputmode="numeric" value="${PM.s}" onchange="setPM('s',this.value)"></label><label>Long break<input class="in" type="number" inputmode="numeric" value="${PM.l}" onchange="setPM('l',this.value)"></label><label>Long break every (sessions)<input class="in" type="number" inputmode="numeric" value="${PM.e}" onchange="setPM('e',this.value)"></label></div><p class="note">Default is 25 / 5 / 15. Try 50 / 10 for deep-study blocks. The timer keeps correct time if you switch apps, but your phone may not buzz while the screen is locked.</p>`}
+
+function tick(){if(pm.run!==!!wl)wlk(pm.run);if(pm.run){const r=Math.round((pm.end-Date.now())/1000);if(r<=0){if(navigator.vibrate)navigator.vibrate([300,150,300]);beep();pmNext(true);if(st.view==="timer")draw()}else pm.left=r}
+const e=document.getElementById("tm"),idle=!pm.run&&pm.left===PM[pm.m]*60;e.innerHTML=idle?"":`<span class="pill" onclick="st.view='timer';draw()">${NM[pm.m]} ${mmss(pm.left)}${pm.run?"":" (paused)"}</span>`;
+const pt=document.getElementById("pt");if(pt){pt.textContent=mmss(pm.left);document.getElementById("pl").textContent=NM[pm.m]}}
+function ctl(b){const t=b.reduce((a,x)=>a+x[1]-x[0],0);return `<div class="ctl"><button class="btn" onclick="st.edit=!st.edit;draw()">${st.edit?"Done editing":"Edit schedule"}</button>${st.edit?`<button class="btn" onclick="openE(-1)">Add block</button><button class="btn" onclick="rstD()">Reset day</button><button class="btn" onclick="rstAll()">Reset all</button>`:""}</div>${st.edit&&t!==1440?`<p class="note" style="color:var(--c3);margin:0 0 10px">This day adds up to ${hr(t)} h, not 24 h. Check for gaps or overlaps.</p>`:""}`}
+function openE(i){const b=blocks(st.day),x=i>=0?b[i]:[420,480,"",1,""];st.ei=i;const t=m=>String(Math.floor(m%1440/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0"),sh=document.getElementById("sh");sh.hidden=false;
+sh.innerHTML=`<div class="p"><h2>${i>=0?"Edit block":"Add block"} · ${st.day}</h2><input class="in" id="ea" value="${esc(x[2])}" placeholder="Activity"><div class="two"><label>Start<input class="in" id="es" type="time" value="${t(x[0])}"></label><label>End<input class="in" id="ee" type="time" value="${t(x[1])}"></label></div><select class="in" id="ec">${X.C.map((c,k)=>`<option value="${k}" ${k===x[3]?"selected":""}>${c}</option>`).join("")}</select><input class="in" id="en" value="${esc(x[4])}" placeholder="Note (optional)"><div class="ctl"><button class="btn" onclick="saveE()">Save</button>${i>=0?'<button class="btn" onclick="delE()">Delete</button>':""}<button class="btn" onclick="closeE()">Cancel</button></div></div>`}
+function closeE(){document.getElementById("sh").hidden=true}
+function saveE(){const g=id=>document.getElementById(id).value,p=v=>{const a=v.split(":");return +a[0]*60+ +a[1]};const s=p(g("es")),a=g("ea").trim();let e=p(g("ee"));if(e===0&&s>0)e=1440;if(!a||isNaN(s)||isNaN(e)||e<=s){alert("Enter an activity and an end time after the start time.");return}
+const b=blocks(st.day),nb=[s,e,a,+g("ec"),g("en").trim()];if(st.ei>=0)b[st.ei]=nb;else b.push(nb);b.sort((u,v)=>u[0]-v[0]);sv();closeE();draw()}
+function delE(){blocks(st.day).splice(st.ei,1);sv();closeE();draw()}
+function rstD(){if(!confirm("Reset "+st.day+" to the original plan?"))return;const k=st.alt&&X.ALT[st.day]?"ALT":"D";X[k][st.day]=JSON.parse(JSON.stringify(DEF[k][st.day]));sv();draw()}
+function rstAll(){if(!confirm("Reset the whole schedule to the original plan?"))return;X.D=JSON.parse(JSON.stringify(DEF.D));X.ALT=JSON.parse(JSON.stringify(DEF.ALT));sv();draw()}
+function edW(i){const v=prompt("Focus for week "+(i+1),X.RM[i][1]);if(v&&v.trim()){X.RM[i][1]=v.trim();sv();draw()}}
+function addL(){const t=document.getElementById("lt").value.trim(),n=document.getElementById("ln").value.trim();if(!t)return;st.log.unshift({t,n,d:fm0(new Date())});sv();draw()}
+function delL(i){st.log.splice(i,1);sv();draw()}
+function logv(){return `<h2>Mistake log</h2><input class="in" id="lt" type="text" placeholder="Topic or problem you missed"><input class="in" id="ln" type="text" placeholder="Correct method or key formula"><button class="btn" onclick="addL()">Save entry</button><div style="margin-top:14px">`+(st.log.length?st.log.map((e,i)=>`<div class="li"><div>${esc(e.t)}<small>${e.n?esc(e.n)+" · ":""}${e.d}</small></div><button onclick="delL(${i})" aria-label="Delete entry">×</button></div>`).join(""):'<p class="note">No entries yet. Log every missed problem here and review the list each Sunday.</p>')+"</div>"+bkp()}
+function blocks(d){return st.alt&&X.ALT[d]?X.ALT[d]:X.D[d]}
+function nowMin(){const n=new Date();return n.getHours()*60+n.getMinutes()}
+function planWeek(){return Math.max(1,Math.min(20,Math.floor((new Date()-START)/6048e5)+1))}
+function head(){
+ const dl=Math.max(0,Math.ceil((EXAM-new Date())/864e5));
+ const cdEl=document.getElementById("cd");cdEl.textContent=dl+" days to exam · "+fm0(EXAM);cdEl.onclick=setExam;
+ document.getElementById("tabs").innerHTML=["day|Day","week|Week","road|Roadmap","log|Log","timer|Timer"].map(s=>{const[a,b]=s.split("|");return `<button class="${st.view===a?"on":""}" onclick="st.view='${a}';draw()">${b}</button>`}).join("");
+ document.getElementById("days").style.display=st.view==="day"?"flex":"none";
+ document.getElementById("days").innerHTML=DN.map(d=>`<button class="${st.day===d?"on":""}" onclick="st.day='${d}';draw()">${d}${d===JS[new Date().getDay()]?"<small>today</small>":"<small>&nbsp;</small>"}</button>`).join("");
+}
+function day(){
+ const b=blocks(st.day),isT=st.day===JS[new Date().getDay()],n=nowMin(),pl=b.filter(x=>x[3]===1).reduce((a,x)=>a+x[1]-x[0],0);let o=`<p class="note" style="margin:0 0 10px">Study ticked off: ${hr(doneH(dateOf(st.day)))} of ${hr(pl)} h</p>`;
+ if(isT){const i=b.findIndex(x=>n>=x[0]&&n<x[1]);if(i>=0){const x=b[i],nx=b[i+1],p=Math.round((n-x[0])/(x[1]-x[0])*100);
+  o+=`<div class="now"><span>Now</span><b>${x[2]}</b><div class="pg"><i style="width:${p}%"></i></div><span>Until ${f(x[1])}, ${x[1]-n} min left${nx?" · Next: "+nx[2]:""}</span>${x[3]===1&&!pm.run?'<br><button class="btn" onclick="pmStart()">Start Pomodoro</button>':""}</div>`}}
+ if(st.day==="Sun"||st.day==="Mon")o+=`<label class="sw"><input type="checkbox" ${st.alt?"checked":""} onchange="st.alt=this.checked;sv();draw()">Returning Monday morning from Laguna</label>`;
+ o+=ctl(b)+'<div class="tl">'+b.map((x,bi)=>{const c=isT&&n>=x[0]&&n<x[1],p=isT&&n>=x[1];
+  return `<div class="row ${c?"cur":""} ${p?"past":""} ${st.edit?"ed":""}" ${st.edit?`onclick="openE(${bi})"`:""}><div class="t">${f(x[0])}<br>${f(x[1])}</div><div class="cd2" style="--k:${K[x[3]]}"><div class="hd">${x[3]===1?`<input class="ck" type="checkbox" ${st.chk[dateOf(st.day)+"|"+x[0]]?"checked":""} onchange="tog('${st.day}',${x[0]},${x[1]-x[0]},this.checked)" aria-label="Mark study block done">`:""}<h3>${x[2]}</h3></div><div class="m">${hr(x[1]-x[0])} h · ${X.C[x[3]]}</div>${x[4]?`<p>${x[4]}</p>`:""}</div></div>`}).join("")+"</div>";
+ return o}
+function week(){
+ const T=X.C.map(()=>0);let days=Object.values(X.D);
+ days.forEach(d=>d.forEach(x=>T[x[3]]+=x[1]-x[0]));
+ const g=i=>hr(T[i]),ac=g(1)+g(2)+g(3);
+ const wd=DN.reduce((a,d)=>a+doneH(dateOf(d)),0);let o=`<h2>This week’s study</h2><div class="bars"><div style="--k:var(--ac)"><div class="h"><span>Ticked off</span><b>${hr(wd)} of ${g(1)} h</b></div><div class="b"><i style="width:${Math.min(100,wd/T[1]*100)}%"></i></div></div></div><p class="note" style="margin:0 0 12px">Study streak: ${streak()} day${streak()===1?"":"s"} in a row (2+ ticked hours a day).</p><div class="kn" style="margin-top:14px"><div><b>${ac.toFixed(1)}</b><span>academic hours / week</span></div><div><b>${g(1)}</b><span>self-study hours</span></div><div><b>${(g(0)/7).toFixed(1)}</b><span>avg sleep per night (h)</span></div><div><b>${g(10)}</b><span>leisure hours / week</span></div></div><h2>Where the week goes</h2><div class="bars">`;
+ o+=X.C.map((c,i)=>`<div style="--k:${K[i]}"><div class="h"><span>${c}</span><b>${g(i)} h</b></div><div class="b"><i style="width:${T[i]/Math.max(...T)*100}%"></i></div></div>`).join("")+"</div>";
+ o+='<p class="note">Travel times are assumptions: 3 hours Manila ↔ Laguna, 15 minutes dorm ↔ review center (plus buffer). Hours come from the daily schedule.</p>';return o}
+function road(){
+ const w=planWeek(),fm=d=>d.toLocaleDateString("en-US",{month:"short",day:"numeric"});
+ return X.RM.map((r,i)=>{const s=new Date(START.getTime()+i*6048e5),e=new Date(s.getTime()+6*864e5),dn=st.done[i];
+  return `<div class="wk ${w===i+1?"cur":""} ${dn?"dn":""}"><input type="checkbox" ${dn?"checked":""} onchange="st.done[${i}]=this.checked;sv();draw()" aria-label="Week ${i+1} done"><div><h3>Week ${i+1}: ${esc(r[1])}</h3><button class="btn" style="margin:2px 0 4px;padding:3px 10px;min-height:30px;font-size:12px" onclick="edW(${i})">Edit topic</button><p>${fm(s)} – ${fm(e)} · ${r[0]} · load ${Math.round(r[3]*100)}%</p><p>Checkpoint: ${r[2]}</p></div></div>`}).join("")+
+ '<p class="note">Tick a week when you finish it. Ticks are saved on this phone only. Match topics to your review center’s order.</p>'}
+function draw(){head();document.getElementById("v").innerHTML=st.view==="day"?day():st.view==="week"?week():st.view==="log"?logv():st.view==="timer"?timerv():road();
+ if(st.view==="road"){const c=document.querySelector(".wk.cur");if(c)c.scrollIntoView({block:"center"})}}
+ld();draw();
+const cur=document.querySelector(".row.cur");if(cur)cur.scrollIntoView({block:"center"});
+setInterval(tick,1000);setInterval(()=>{if(st.view==="day"){const y=scrollY;document.getElementById("v").innerHTML=day();scrollTo(0,y)}},60000);
+</script><script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(function(){})</script></body></html>
